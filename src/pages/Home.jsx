@@ -1,353 +1,239 @@
-// src/pages/Home.jsx — Byte Forge homepage (redesigned, clearly-partitioned sections)
-// Brand: blue #2563eb · amber #f59e0b · dark #0a0a0a · Outfit font
+// src/pages/Home.jsx — Byte Forge homepage, alivecreate-style (light, green, Poppins)
 // Keeps all API wiring: useContent (get key,field,fallback), usePortfolio
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import Icon from "../components/Icon";
+import ByteForgeLogo from "../components/ByteForgeLogo";
 import { useContent } from "../hooks/useContent";
 import { usePortfolio } from "../hooks/usePortfolio";
-
-// ── Brand tokens ────────────────────────────────────────
 import {
-  BLUE, BLUE_LIGHT, BLUE_DARK, AMBER, AMBER_LIGHT,
-  AMBER_DARK, DARK, INK, TEXT_MUTED, TEXT_ON_DARK,
-  TEXT_ON_DARK_SOFT, BADGE_TEXT, BORDER, BG_ALT,
-  CONTAINER,
+  GREEN, GREEN_DARK, GREEN_TINT, CORAL, TEAL, DARK, INK, TEXT_BODY, TEXT_MUTED, BORDER, BG_ALT,
+  CONTAINER, FONT, GRADIENT, HERO_GRADIENT, RADIUS_CARD, SHADOW_CARD, SHADOW_CARD_HOVER, SHADOW_BTN,
 } from "../theme";
 
-// ── Splash ──────────────────────────────────────────────
-function SplashScreen({ onDone }) {
-  const [progress, setProgress] = useState(0);
-  const [fadeOut, setFadeOut] = useState(false);
-  useEffect(() => {
-    const iv = setInterval(() => setProgress(p => { if (p >= 100) { clearInterval(iv); return 100; } return p + 2; }), 16);
-    return () => clearInterval(iv);
-  }, []);
-  useEffect(() => {
-    if (progress === 100) { setTimeout(() => setFadeOut(true), 250); setTimeout(onDone, 850); }
-  }, [progress]);
-  return (
-    <div style={{ position:"fixed", inset:0, zIndex:9999, background:DARK, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", opacity:fadeOut?0:1, transition:"opacity 0.6s ease", pointerEvents:fadeOut?"none":"all" }}>
-      <svg width="72" height="72" viewBox="0 0 40 40" fill="none" style={{ marginBottom:32, animation:"pulse 1.5s ease-in-out infinite" }}>
-        <rect width="40" height="40" rx="10" fill="#111"/>
-        <rect x="10" y="26" width="20" height="4" rx="1.5" fill="#fff"/>
-        <rect x="11" y="10" width="3" height="12" rx="1" fill={BLUE}/>
-        <rect x="14" y="10" width="7" height="3" rx="1" fill={BLUE}/>
-        <rect x="14" y="15" width="6" height="3" rx="1" fill={BLUE}/>
-        <rect x="14" y="19" width="7" height="3" rx="1" fill={BLUE}/>
-        <circle cx="29" cy="11" r="2" fill={AMBER}/>
-      </svg>
-      <div style={{ fontFamily:"'Outfit',sans-serif", fontWeight:800, fontSize:28, color:"#fff", letterSpacing:"-1px", marginBottom:40 }}>
-        Byte<span style={{ color:BLUE }}>Forge</span>
-      </div>
-      <div style={{ width:200, height:3, background:"#1e1e1e", borderRadius:10, overflow:"hidden" }}>
-        <div style={{ height:"100%", borderRadius:10, background:`linear-gradient(90deg,${BLUE},${BLUE_LIGHT})`, width:`${progress}%`, transition:"width 0.1s linear" }}/>
-      </div>
-      <div style={{ color:TEXT_ON_DARK_SOFT, fontSize:13, fontFamily:"'Outfit',sans-serif", marginTop:16 }}>
-        {progress < 40 ? "Initializing..." : progress < 80 ? "Loading assets..." : "Almost ready..."}
-      </div>
-      <style>{`@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:0.85}}`}</style>
-    </div>
-  );
-}
-
-// ── Typing hook ─────────────────────────────────────────
-function useTyping(words, speed=80, pause=1800) {
-  const [display, setDisplay] = useState("");
-  const [wordIdx, setWordIdx] = useState(0);
-  const [charIdx, setCharIdx] = useState(0);
-  const [deleting, setDeleting] = useState(false);
-  useEffect(() => {
-    const current = words[wordIdx] || "";
-    let timeout;
-    if (!deleting && charIdx < current.length) timeout = setTimeout(() => setCharIdx(c => c+1), speed);
-    else if (!deleting && charIdx === current.length) timeout = setTimeout(() => setDeleting(true), pause);
-    else if (deleting && charIdx > 0) timeout = setTimeout(() => setCharIdx(c => c-1), speed/2);
-    else { setDeleting(false); setWordIdx(i => (i+1) % words.length); }
-    setDisplay(current.slice(0, charIdx));
-    return () => clearTimeout(timeout);
-  }, [charIdx, deleting, wordIdx, words, speed, pause]);
-  return display;
-}
-
-// ── Scroll reveal hook ──────────────────────────────────
 function useReveal() {
   const ref = useRef(null);
   const [shown, setShown] = useState(false);
   useEffect(() => {
     const el = ref.current; if (!el) return;
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setShown(true); obs.disconnect(); } }, { threshold: 0.12 });
-    obs.observe(el); return () => obs.disconnect();
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setShown(true); io.disconnect(); } }, { threshold: 0.12 });
+    io.observe(el); return () => io.disconnect();
   }, []);
   return [ref, shown];
 }
-function Reveal({ children, delay=0, style={} }) {
+function Reveal({ children, delay = 0 }) {
   const [ref, shown] = useReveal();
-  return (
-    <div ref={ref} style={{ opacity:shown?1:0, transform:shown?"translateY(0)":"translateY(30px)", transition:`all 0.7s cubic-bezier(0.16,1,0.3,1) ${delay}s`, ...style }}>
-      {children}
-    </div>
-  );
+  return <div ref={ref} style={{ opacity: shown ? 1 : 0, transform: shown ? "none" : "translateY(24px)", transition: `all 0.6s ease ${delay}s` }}>{children}</div>;
 }
-
-// ── Counter ─────────────────────────────────────────────
-function Counter({ end, suffix="" }) {
+function Counter({ end, suffix = "" }) {
   const [val, setVal] = useState(0);
   const [ref, shown] = useReveal();
   useEffect(() => {
     if (!shown) return;
     const target = parseInt(end) || 0; let cur = 0;
-    const step = Math.max(1, Math.ceil(target/40));
+    const step = Math.max(1, Math.ceil(target / 40));
     const iv = setInterval(() => { cur += step; if (cur >= target) { cur = target; clearInterval(iv); } setVal(cur); }, 28);
     return () => clearInterval(iv);
   }, [shown, end]);
   return <span ref={ref}>{val}{suffix}</span>;
 }
-
-// ── Section heading helper ──────────────────────────────
-function SectionLabel({ children, color=BLUE }) {
-  return (
-    <div style={{ display:"inline-block", fontFamily:"'Outfit',sans-serif", fontWeight:700, fontSize:14, letterSpacing:"2px", textTransform:"uppercase", color, marginBottom:16 }}>
-      {children}
-    </div>
-  );
+function useTyping(words, speed = 90, pause = 1600) {
+  const [text, setText] = useState(""); const [i, setI] = useState(0); const [del, setDel] = useState(false);
+  useEffect(() => {
+    const w = words[i % words.length];
+    const t = setTimeout(() => {
+      if (!del) { setText(w.slice(0, text.length + 1)); if (text.length + 1 === w.length) setTimeout(() => setDel(true), pause); }
+      else { setText(w.slice(0, text.length - 1)); if (text.length - 1 === 0) { setDel(false); setI(i + 1); } }
+    }, del ? speed / 2 : speed);
+    return () => clearTimeout(t);
+  }, [text, del, i]);
+  return text;
 }
 
-const wrap = CONTAINER; // shared with Navbar/Footer — keeps every section aligned
-const fontHead = { fontFamily:"'Outfit',sans-serif" };
+// "Our <b>Services</b>" heading
+function Heading({ light, bold, color = INK, align = "center", mb = 12 }) {
+  return (
+    <h2 style={{ fontFamily: FONT, fontSize: "clamp(28px,3.6vw,40px)", fontWeight: 300, color, textAlign: align, margin: `0 0 ${mb}px`, lineHeight: 1.2 }}>
+      {light} <span style={{ fontWeight: 700 }}>{bold}</span>
+    </h2>
+  );
+}
+const Bar = ({ color = GREEN, center = true }) => (
+  <div style={{ width: 56, height: 3, background: color, borderRadius: 2, margin: center ? "0 auto 24px" : "0 0 24px" }} />
+);
+const wrap = CONTAINER;
 
-// ════════════════════════════════════════════════════════
 export default function Home() {
   const navigate = useNavigate();
-  const [showSplash, setShowSplash] = useState(true);
   const { get } = useContent();
   const { items: portfolioItems } = usePortfolio();
+  const typed = useTyping(["Mobile Apps", "Web Platforms", ".NET Backends", "Cloud Systems"]);
 
-  const typed = useTyping(["Mobile Apps", "Web Platforms", ".NET Backends", "Cloud Systems"], 90, 1600);
+  const heroBadge = get("Hero", "badge", "Available for new projects — 2026");
+  const heroH1 = get("Hero", "headline1", "I Build Apps");
+  const heroH2 = get("Hero", "headline2", "That Ship & Scale.");
+  const heroSub = get("Hero", "subtitle", "I'm Chintan — a senior engineer with 10+ years and 9+ live apps across healthcare, e-commerce, and enterprise. From Flutter mobile apps to .NET backends and cloud deployment, you work directly with the person building your product.");
+  const cta1 = get("Hero", "cta1", "Explore Services →");
+  const cta2 = get("Hero", "cta2", "View Our Work");
+  const statsProjects = get("Stats", "projects", "9");
+  const statsClients = get("Stats", "clients", "10");
+  const statsDomains = get("Stats", "domains", "5");
+  const statsDelivery = get("Stats", "delivery", "10");
+  const aboutTag = get("About", "tagline", "One Senior Engineer. End-to-End Ownership.");
+  const aboutBody = get("About", "body", "Byte Forge is led by Chintan — a senior software engineer who's spent 10+ years shipping real products. When you work with Byte Forge, you don't get handed to a junior team. You get a seasoned engineer who handles architecture, development, and deployment personally.");
+  const servicesTag = get("Services", "tagline", "From ideation to deployment, I cover every layer of your digital product.");
+  const ctaHead = get("CTA", "headline", "Have a Project in Mind?");
+  const ctaSub = get("CTA", "subtext", "Tell me about it — I respond personally within 24 hours.");
+  const ctaBtn = get("CTA", "btnText", "Start a Conversation →");
 
-  // Content (API with fallbacks)
-  const heroBadge = get("Hero","badge","Available for new projects — 2026");
-  const heroH1 = get("Hero","headline1","I Build Apps");
-  const heroH2 = get("Hero","headline2","That Ship & Scale.");
-  const heroSub = get("Hero","subtitle","I'm Chintan — a senior engineer with 10+ years and 9+ live apps across healthcare, e-commerce, and enterprise. From Flutter mobile apps to .NET backends and cloud deployment, you work directly with the person building your product.");
-  const cta1 = get("Hero","cta1","Explore Services →");
-  const cta2 = get("Hero","cta2","View Our Work");
-
-  const statsProjects = get("Stats","projects","9");
-  const statsClients = get("Stats","clients","10");
-  const statsDomains = get("Stats","domains","5");
-  const statsDelivery = get("Stats","delivery","10");
-
-  const aboutTag = get("About","tagline","One Senior Engineer. End-to-End Ownership.");
-  const aboutBody = get("About","body","Byte Forge is led by Chintan — a senior software engineer who's spent 10+ years shipping real products. When you work with Byte Forge, you don't get handed to a junior team. You get a seasoned engineer who handles architecture, development, and deployment personally.");
-
-  const servicesTag = get("Services","tagline","From ideation to deployment, I cover every layer of your digital product.");
-
-  const ctaHead = get("CTA","headline","Have a Project in Mind?");
-  const ctaSub = get("CTA","subtext","Tell me about it — I respond personally within 24 hours.");
-  const ctaBtn = get("CTA","btnText","Start a Conversation →");
-
-  const techs = ["Flutter","Android",".NET","React JS","Angular JS","Laravel","AWS"];
-
-  const services = [
-    { icon:"📱", title:"Mobile App Development", desc:"Native Android and cross-platform Flutter apps that ship to Android, iOS, and web from one codebase.", color:BLUE },
-    { icon:"🌐", title:"Web Platforms", desc:"Modern, responsive web apps with React and Angular — fast, scalable, and built to last.", color:BLUE_DARK },
-    { icon:"⚙️", title:"Backend & APIs", desc:"Robust REST APIs and server-side systems in .NET Core and Laravel, designed to scale.", color:AMBER },
-    { icon:"☁️", title:"Cloud & DevOps", desc:"AWS deployment, CI/CD pipelines, and infrastructure that keeps your product reliable.", color:AMBER_LIGHT },
-    { icon:"🏥", title:"Healthcare Solutions", desc:"Diagnostic booking, report tracking, and health apps — a domain I know deeply.", color:BLUE_LIGHT },
-    { icon:"🛒", title:"E-Commerce & POS", desc:"Shopping platforms, marketplaces, and point-of-sale systems with real-time inventory.", color:AMBER_DARK },
+  const stats = [
+    { icon: "rocket", n: statsProjects, s: "+", l: "Live Apps" },
+    { icon: "users", n: statsClients, s: "+", l: "Happy Clients" },
+    { icon: "globe", n: statsDomains, s: "", l: "Industry Domains" },
+    { icon: "award", n: statsDelivery, s: "+", l: "Years Experience" },
   ];
-
+  const techs = ["Flutter", "Android", ".NET", "React JS", "Angular JS", "Laravel", "AWS"];
+  const services = [
+    { icon: "smartphone", title: "Mobile App Development", desc: "Native Android and cross-platform Flutter apps that ship to Android, iOS, and web from one codebase.", color: GREEN },
+    { icon: "globe", title: "Web Platforms", desc: "Modern, responsive web apps with React and Angular — fast, scalable, and built to last.", color: CORAL },
+    { icon: "server", title: "Backend & APIs", desc: "Robust REST APIs and server-side systems in .NET Core and Laravel, designed to scale.", color: TEAL },
+    { icon: "cloud", title: "Cloud & DevOps", desc: "AWS deployment, CI/CD pipelines, and infrastructure that keeps your product reliable.", color: GREEN },
+    { icon: "activity", title: "Healthcare Solutions", desc: "Diagnostic booking, report tracking, and health apps — a domain I know deeply.", color: CORAL },
+    { icon: "cart", title: "E-Commerce & POS", desc: "Shopping platforms, marketplaces, and point-of-sale systems with real-time inventory.", color: TEAL },
+  ];
+  const why = [
+    ["Direct access", "You talk to the engineer building your product — no juniors, no middlemen."],
+    ["Domain depth", "Healthcare, e-commerce, logistics and enterprise apps already live in production."],
+    ["End-to-end ownership", "Architecture, development, deployment and support handled by one person."],
+  ];
   const featured = (portfolioItems && portfolioItems.length ? portfolioItems : []).slice(0, 6);
 
+  const pill = { background: GREEN, color: "#fff", border: "none", borderRadius: 20, padding: "13px 30px", fontWeight: 600, fontSize: 13, textTransform: "uppercase", cursor: "pointer", fontFamily: FONT, boxShadow: SHADOW_BTN };
+  const more = { color: GREEN, fontSize: 13, fontWeight: 600, textTransform: "uppercase", cursor: "pointer" };
+
   return (
-    <div style={{ background:"#fff", fontFamily:"'Outfit',sans-serif", overflowX:"hidden" }}>
-      {showSplash && <SplashScreen onDone={() => setShowSplash(false)} />}
+    <div style={{ background: "#fff", fontFamily: FONT, overflowX: "hidden", color: TEXT_BODY }}>
+      <style>{`
+        .svc-card { transition: transform .3s, box-shadow .3s; }
+        .svc-card:hover { transform: translateY(-6px); box-shadow: ${SHADOW_CARD_HOVER} !important; }
+        .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
+        .why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+        @media (max-width: 900px) { .hero-grid, .why-grid { grid-template-columns: 1fr; } .hero-art { display: none !important; } }
+        @keyframes blink { 50% { opacity: 0; } }
+      `}</style>
       <Navbar />
 
       {/* ═══════ HERO ═══════ */}
-      <section style={{ position:"relative", background:`linear-gradient(135deg, ${DARK} 0%, #14172a 55%, #1a2348 100%)`, color:"#fff", paddingTop:140, paddingBottom:110, overflow:"hidden" }}>
-        {/* grid texture */}
-        <div style={{ position:"absolute", inset:0, backgroundImage:`linear-gradient(${BLUE}11 1px,transparent 1px),linear-gradient(90deg,${BLUE}11 1px,transparent 1px)`, backgroundSize:"56px 56px", opacity:0.5 }}/>
-        {/* glow */}
-        <div style={{ position:"absolute", top:-150, right:-100, width:500, height:500, borderRadius:"50%", background:`radial-gradient(circle, ${BLUE}40, transparent 70%)`, filter:"blur(40px)" }}/>
-        <div style={{ position:"absolute", bottom:-120, left:-80, width:400, height:400, borderRadius:"50%", background:`radial-gradient(circle, ${AMBER}25, transparent 70%)`, filter:"blur(40px)" }}/>
+      <section style={{ background: HERO_GRADIENT, color: "#fff", padding: "90px 0 100px" }}>
+        <div style={wrap}>
+          <div className="hero-grid">
+            <div>
+              <div style={{ display: "inline-block", background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.22)", color: "#bdf0d3", fontSize: 13, fontWeight: 500, padding: "6px 16px", borderRadius: 20, marginBottom: 24 }}>● {heroBadge}</div>
+              <h1 style={{ fontSize: "clamp(34px,5vw,58px)", fontWeight: 300, lineHeight: 1.15, margin: "0 0 12px" }}>
+                {heroH1} <br /><span style={{ fontWeight: 700 }}>{heroH2}</span>
+              </h1>
+              <div style={{ fontSize: "clamp(18px,2.2vw,24px)", fontWeight: 600, color: "#7fe0ac", minHeight: 36, marginBottom: 20 }}>
+                {typed}<span style={{ animation: "blink 1s step-end infinite" }}>|</span>
+              </div>
+              <p style={{ fontSize: 16, lineHeight: 1.8, color: "rgba(255,255,255,0.82)", maxWidth: 560, margin: "0 0 32px" }}>{heroSub}</p>
+              <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
+                <button style={{ ...pill, background: "#fff", color: GREEN, boxShadow: "none" }} onClick={() => navigate("/services")}>{cta1}</button>
+                <button style={{ ...pill, background: "transparent", border: "1.5px solid #fff", boxShadow: "none" }} onClick={() => navigate("/portfolio")}>{cta2}</button>
+              </div>
+            </div>
+            <div className="hero-art" style={{ display: "flex", justifyContent: "center" }}>
+              <div style={{ width: 300, height: 300, borderRadius: "50%", background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.18)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <ByteForgeLogo size={150} showText={false} variant="dark" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-        <div style={{ ...wrap, position:"relative", textAlign:"center" }}>
-          <Reveal>
-            <div style={{ display:"inline-flex", alignItems:"center", gap:8, background:"rgba(37,99,235,0.15)", border:`1px solid ${BLUE}55`, color:BADGE_TEXT, padding:"8px 20px", borderRadius:30, fontSize:14, fontWeight:600, marginBottom:32 }}>
-              <span style={{ width:8, height:8, borderRadius:"50%", background:"#22c55e", display:"inline-block" }}/>
-              {heroBadge}
-            </div>
-          </Reveal>
-          <Reveal delay={0.08}>
-            <h1 style={{ ...fontHead, fontSize:"clamp(40px,7vw,88px)", fontWeight:800, lineHeight:1.05, letterSpacing:"-2px", margin:"0 0 8px", color:"#fff" }}>
-              {heroH1}
-            </h1>
-          </Reveal>
-          <Reveal delay={0.12}>
-            <div style={{ ...fontHead, fontSize:"clamp(34px,6vw,76px)", fontWeight:800, lineHeight:1.05, letterSpacing:"-2px", marginBottom:8, minHeight:"1.1em" }}>
-              <span style={{ background:`linear-gradient(90deg,${BLUE},${BLUE_LIGHT})`, WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", backgroundClip:"text" }}>{typed}</span>
-              <span style={{ color:AMBER, fontWeight:300 }}>|</span>
-            </div>
-          </Reveal>
-          <Reveal delay={0.16}>
-            <h2 style={{ ...fontHead, fontSize:"clamp(28px,5vw,64px)", fontWeight:800, lineHeight:1.05, letterSpacing:"-2px", margin:"0 0 28px", color:"#fff" }}>
-              {heroH2}
-            </h2>
-          </Reveal>
-          <Reveal delay={0.2}>
-            <p style={{ fontSize:"clamp(16px,2vw,19px)", lineHeight:1.7, color:TEXT_ON_DARK, maxWidth:720, margin:"0 auto 40px" }}>
-              {heroSub}
-            </p>
-          </Reveal>
-          <Reveal delay={0.24}>
-            <div style={{ display:"flex", gap:16, justifyContent:"center", flexWrap:"wrap" }}>
-              <button onClick={() => navigate("/services")} style={{ ...fontHead, background:`linear-gradient(90deg,${BLUE},#3b82f6)`, color:"#fff", border:"none", padding:"16px 34px", borderRadius:12, fontSize:16, fontWeight:700, cursor:"pointer", boxShadow:"0 10px 30px rgba(37,99,235,0.4)" }}>
-                {cta1}
-              </button>
-              <button onClick={() => navigate("/portfolio")} style={{ ...fontHead, background:"rgba(255,255,255,0.08)", color:"#fff", border:"1px solid rgba(255,255,255,0.2)", padding:"16px 34px", borderRadius:12, fontSize:16, fontWeight:700, cursor:"pointer", backdropFilter:"blur(10px)" }}>
-                {cta2}
-              </button>
-            </div>
-          </Reveal>
+      {/* ═══════ WHY (grey) ═══════ */}
+      <section style={{ background: BG_ALT, padding: "80px 0" }}>
+        <div style={wrap}>
+          <div className="why-grid">
+            <Reveal>
+              <Heading light="Why" bold="Byte Forge?" align="left" />
+              <Bar center={false} />
+              <h3 style={{ fontSize: 20, fontWeight: 600, color: GREEN, margin: "0 0 14px" }}>{aboutTag}</h3>
+              <p style={{ fontSize: 15, lineHeight: 1.9, color: TEXT_MUTED, margin: "0 0 24px" }}>{aboutBody}</p>
+              <span style={more} onClick={() => navigate("/about")}>View more ›</span>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <div style={{ display: "grid", gap: 16 }}>
+                {why.map(([t, d]) => (
+                  <div key={t} style={{ background: "#fff", borderRadius: RADIUS_CARD, boxShadow: SHADOW_CARD, borderLeft: `4px solid ${GREEN}`, padding: "20px 24px" }}>
+                    <div style={{ fontWeight: 600, color: INK, marginBottom: 4 }}>{t}</div>
+                    <div style={{ fontSize: 14, color: TEXT_MUTED, lineHeight: 1.7 }}>{d}</div>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════ SERVICES ═══════ */}
+      <section style={{ padding: "90px 0" }}>
+        <div style={wrap}>
+          <Reveal><Heading light="Our" bold="Services" /><Bar /></Reveal>
+          <Reveal delay={0.05}><p style={{ textAlign: "center", color: TEXT_MUTED, maxWidth: 620, margin: "0 auto 48px", fontSize: 16 }}>{servicesTag}</p></Reveal>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: 24 }}>
+            {services.map((s, i) => (
+              <Reveal key={s.title} delay={0.04 * i}>
+                <div className="svc-card" onClick={() => navigate("/services")}
+                  style={{ background: "#fff", borderRadius: RADIUS_CARD, boxShadow: SHADOW_CARD, borderTop: `3px solid ${s.color}`, padding: "32px 26px", textAlign: "center", cursor: "pointer", height: "100%", boxSizing: "border-box" }}>
+                  <div style={{ width: 60, height: 60, borderRadius: "50%", background: GREEN_TINT, margin: "0 auto 16px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <Icon name={s.icon} size={28} color={s.color} />
+                  </div>
+                  <h4 style={{ fontSize: 18, fontWeight: 500, color: GREEN, margin: "0 0 12px" }}>{s.title}</h4>
+                  <p style={{ fontSize: 14, lineHeight: 1.8, color: TEXT_MUTED, margin: "0 0 16px" }}>{s.desc}</p>
+                  <span style={more}>View more ›</span>
+                </div>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* ═══════ STATS BAND ═══════ */}
-      <section style={{ background:"#fff", padding:"0", marginTop:-50, position:"relative", zIndex:2 }}>
-        <div style={{ ...wrap }}>
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))", gap:0, background:"#fff", borderRadius:20, boxShadow:"0 20px 60px rgba(0,0,0,0.1)", overflow:"hidden", border:`1px solid ${BORDER}` }}>
-            {[
-              { n:statsProjects, s:"+", l:"Live Projects", c:BLUE },
-              { n:statsDelivery, s:"+", l:"Years Experience", c:AMBER },
-              { n:statsClients, s:"+", l:"Happy Clients", c:BLUE_DARK },
-              { n:statsDomains, s:"", l:"Industries Served", c:AMBER_LIGHT },
-            ].map((st, i) => (
-              <div key={i} style={{ padding:"40px 24px", textAlign:"center", borderRight:i<3?`1px solid ${BORDER}`:"none" }}>
-                <div style={{ ...fontHead, fontSize:48, fontWeight:800, color:st.c, lineHeight:1 }}>
-                  <Counter end={st.n} suffix={st.s} />
-                </div>
-                <div style={{ fontSize:15, color:TEXT_MUTED, marginTop:8, fontWeight:500 }}>{st.l}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════ ABOUT / PILLARS ═══════ */}
-      <section style={{ background:"#fff", padding:"100px 0 90px" }}>
-        <div style={{ ...wrap, textAlign:"center" }}>
-          <Reveal><SectionLabel>Why Byte Forge</SectionLabel></Reveal>
-          <Reveal delay={0.05}>
-            <h2 style={{ ...fontHead, fontSize:"clamp(30px,4vw,46px)", fontWeight:800, color:INK, letterSpacing:"-1px", margin:"0 0 20px", maxWidth:760, marginInline:"auto" }}>
-              {aboutTag}
-            </h2>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p style={{ fontSize:18, lineHeight:1.7, color:TEXT_MUTED, maxWidth:720, margin:"0 auto 56px" }}>{aboutBody}</p>
-          </Reveal>
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))", gap:24 }}>
-            {[
-              { icon:"🎯", t:"Senior Expertise", d:"10+ years and 9+ shipped apps. You work directly with the engineer building your product — no juniors, no middlemen.", c:BLUE },
-              { icon:"🚀", t:"Ships & Scales", d:"Real products that go live and grow. From first wireframe to production deployment and beyond.", c:AMBER },
-              { icon:"🤝", t:"End-to-End Ownership", d:"Architecture, development, deployment — handled personally with full accountability at every step.", c:BLUE_DARK },
-            ].map((p, i) => (
-              <Reveal key={i} delay={0.1 + i*0.08}>
-                <div style={{ background:"#fff", border:`1px solid ${BORDER}`, borderRadius:18, padding:"36px 28px", textAlign:"left", height:"100%", boxShadow:"0 4px 20px rgba(0,0,0,0.04)", transition:"transform 0.3s, box-shadow 0.3s" }}
-                  onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-8px)";e.currentTarget.style.boxShadow="0 20px 40px rgba(0,0,0,0.1)";}}
-                  onMouseLeave={e=>{e.currentTarget.style.transform="translateY(0)";e.currentTarget.style.boxShadow="0 4px 20px rgba(0,0,0,0.04)";}}>
-                  <div style={{ width:60, height:60, borderRadius:14, background:`${p.c}15`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:28, marginBottom:20 }}>{p.icon}</div>
-                  <h3 style={{ ...fontHead, fontSize:21, fontWeight:700, color:INK, margin:"0 0 12px" }}>{p.t}</h3>
-                  <p style={{ fontSize:15.5, lineHeight:1.65, color:TEXT_MUTED, margin:0 }}>{p.d}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════ SERVICES + TECH STACK (single dark band) ═══════ */}
-      <section style={{ background:`linear-gradient(160deg, ${INK}, #1a1f3a)`, padding:"100px 0", position:"relative" }}>
-        <div style={{ position:"absolute", inset:0, backgroundImage:`radial-gradient(circle at 20% 20%, ${BLUE}14, transparent 40%)`, opacity:0.7 }}/>
-        <div style={{ ...wrap, position:"relative", textAlign:"center" }}>
-          <Reveal><SectionLabel color={AMBER}>What I Offer</SectionLabel></Reveal>
-          <Reveal delay={0.05}>
-            <h2 style={{ ...fontHead, fontSize:"clamp(30px,4vw,46px)", fontWeight:800, color:"#fff", letterSpacing:"-1px", margin:"0 0 16px" }}>
-              End-to-End IT Services
-            </h2>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p style={{ fontSize:18, color:TEXT_ON_DARK, maxWidth:640, margin:"0 auto 56px" }}>{servicesTag}</p>
-          </Reveal>
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(300px,1fr))", gap:24, textAlign:"left" }}>
-            {services.map((s, i) => (
-              <Reveal key={i} delay={0.05 + i*0.06}>
-                <div style={{ background:"rgba(255,255,255,0.04)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:18, padding:"32px 28px", height:"100%", backdropFilter:"blur(10px)", transition:"transform 0.3s, border-color 0.3s, background 0.3s" }}
-                  onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-6px)";e.currentTarget.style.borderColor=s.color;e.currentTarget.style.background="rgba(255,255,255,0.07)";}}
-                  onMouseLeave={e=>{e.currentTarget.style.transform="translateY(0)";e.currentTarget.style.borderColor="rgba(255,255,255,0.1)";e.currentTarget.style.background="rgba(255,255,255,0.04)";}}>
-                  <div style={{ width:56, height:56, borderRadius:14, background:`${s.color}22`, border:`1px solid ${s.color}55`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:26, marginBottom:20 }}>{s.icon}</div>
-                  <h3 style={{ ...fontHead, fontSize:20, fontWeight:700, color:"#fff", margin:"0 0 10px" }}>{s.title}</h3>
-                  <p style={{ fontSize:15, lineHeight:1.65, color:TEXT_ON_DARK, margin:0 }}>{s.desc}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-
-          {/* Tech stack — folded into the same band instead of its own loud blue section */}
-          <Reveal delay={0.15}>
-            <div style={{ marginTop:72, paddingTop:56, borderTop:"1px solid rgba(255,255,255,0.1)" }}>
-              <div style={{ ...fontHead, fontSize:13, fontWeight:700, letterSpacing:"2px", textTransform:"uppercase", color:BADGE_TEXT, marginBottom:24 }}>
-                Technologies I Work With
-              </div>
-              <div style={{ display:"flex", flexWrap:"wrap", gap:12, justifyContent:"center" }}>
-                {techs.map((t, i) => (
-                  <div key={i} style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.15)", color:TEXT_ON_DARK, padding:"9px 20px", borderRadius:30, fontSize:14.5, fontWeight:600 }}>
-                    {t}
-                  </div>
-                ))}
-              </div>
+      <section style={{ background: GRADIENT, color: "#fff", padding: "56px 0" }}>
+        <div style={{ ...wrap, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 28, textAlign: "center" }}>
+          {stats.map((s) => (
+            <div key={s.l}>
+              <Icon name={s.icon} size={34} color="#fff" stroke={1.4} />
+              <div style={{ fontSize: 40, fontWeight: 700, lineHeight: 1.2, marginTop: 8 }}><Counter end={s.n} suffix={s.s} /></div>
+              <div style={{ fontSize: 14, textTransform: "uppercase", letterSpacing: "1px", opacity: 0.9 }}>{s.l}</div>
             </div>
-          </Reveal>
+          ))}
         </div>
       </section>
 
-      {/* ═══════ FEATURED WORK ═══════ */}
+      {/* ═══════ PORTFOLIO ═══════ */}
       {featured.length > 0 && (
-        <section style={{ background:BG_ALT, padding:"100px 0" }}>
-          <div style={{ ...wrap }}>
-            <div style={{ textAlign:"center" }}>
-              <Reveal><SectionLabel>Selected Work</SectionLabel></Reveal>
-              <Reveal delay={0.05}>
-                <h2 style={{ ...fontHead, fontSize:"clamp(30px,4vw,46px)", fontWeight:800, color:INK, letterSpacing:"-1px", margin:"0 0 16px" }}>
-                  Apps I've Shipped
-                </h2>
-              </Reveal>
-              <Reveal delay={0.1}>
-                <p style={{ fontSize:18, color:TEXT_MUTED, maxWidth:600, margin:"0 auto 56px" }}>
-                  Real products, used by real people — across healthcare, e-commerce, and enterprise.
-                </p>
-              </Reveal>
-            </div>
-            <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(340px,1fr))", gap:24 }}>
+        <section style={{ background: BG_ALT, padding: "90px 0" }}>
+          <div style={wrap}>
+            <Reveal><Heading light="Apps I've" bold="Shipped" /><Bar /></Reveal>
+            <p style={{ textAlign: "center", color: TEXT_MUTED, maxWidth: 600, margin: "0 auto 48px" }}>Real products, used by real people — across healthcare, e-commerce, and enterprise.</p>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: 24 }}>
               {featured.map((p, i) => (
-                <Reveal key={p.id || i} delay={0.05 + i*0.06}>
-                  <div onClick={() => navigate("/portfolio")} style={{ background:"#fff", borderRadius:18, overflow:"hidden", border:`1px solid ${BORDER}`, cursor:"pointer", height:"100%", boxShadow:"0 4px 20px rgba(0,0,0,0.04)", transition:"transform 0.3s, box-shadow 0.3s" }}
-                    onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-8px)";e.currentTarget.style.boxShadow="0 24px 48px rgba(0,0,0,0.12)";}}
-                    onMouseLeave={e=>{e.currentTarget.style.transform="translateY(0)";e.currentTarget.style.boxShadow="0 4px 20px rgba(0,0,0,0.04)";}}>
-                    <div style={{ height:160, background:`linear-gradient(135deg, ${p.backgroundColor||INK}, ${p.accentColor||BLUE})`, display:"flex", alignItems:"center", justifyContent:"center", position:"relative" }}>
-                      <span style={{ ...fontHead, fontSize:26, fontWeight:800, color:"#fff", padding:"0 20px", textAlign:"center" }}>{p.title}</span>
-                      {p.tag && <span style={{ position:"absolute", top:14, right:14, background:"rgba(255,255,255,0.2)", color:"#fff", fontSize:12, fontWeight:600, padding:"5px 12px", borderRadius:20, backdropFilter:"blur(10px)" }}>{p.tag}</span>}
+                <Reveal key={p.id || i} delay={0.05 * i}>
+                  <div className="svc-card" onClick={() => navigate("/portfolio")}
+                    style={{ background: "#fff", borderRadius: RADIUS_CARD, overflow: "hidden", boxShadow: SHADOW_CARD, cursor: "pointer", height: "100%" }}>
+                    <div style={{ height: 140, background: `linear-gradient(135deg, ${p.backgroundColor || DARK}, ${p.accentColor || GREEN})`, display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
+                      <span style={{ fontSize: 22, fontWeight: 700, color: "#fff", padding: "0 20px", textAlign: "center" }}>{p.title}</span>
+                      {p.tag && <span style={{ position: "absolute", top: 12, right: 12, background: "rgba(255,255,255,0.22)", color: "#fff", fontSize: 11, fontWeight: 600, padding: "4px 12px", borderRadius: 20 }}>{p.tag}</span>}
                     </div>
-                    <div style={{ padding:"24px" }}>
-                      <p style={{ fontSize:15, lineHeight:1.6, color:TEXT_MUTED, margin:"0 0 16px", display:"-webkit-box", WebkitLineClamp:3, WebkitBoxOrient:"vertical", overflow:"hidden" }}>
-                        {p.description}
-                      </p>
+                    <div style={{ padding: 22 }}>
+                      <p style={{ fontSize: 14, lineHeight: 1.7, color: TEXT_MUTED, margin: "0 0 14px", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{p.description}</p>
                       {p.techStack && (
-                        <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
-                          {String(p.techStack).split(",").slice(0,3).map((t,j) => (
-                            <span key={j} style={{ background:"#f0f3fa", color:BLUE, fontSize:12, fontWeight:600, padding:"4px 10px", borderRadius:8 }}>{t.trim()}</span>
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                          {(Array.isArray(p.techStack) ? p.techStack : String(p.techStack).split(",")).slice(0, 4).map((t) => (
+                            <span key={t} style={{ background: GREEN_TINT, color: GREEN_DARK, fontSize: 11, fontWeight: 600, padding: "4px 10px", borderRadius: 12 }}>{String(t).trim()}</span>
                           ))}
                         </div>
                       )}
@@ -356,33 +242,31 @@ export default function Home() {
                 </Reveal>
               ))}
             </div>
-            <div style={{ textAlign:"center", marginTop:48 }}>
-              <button onClick={() => navigate("/portfolio")} style={{ ...fontHead, background:INK, color:"#fff", border:"none", padding:"15px 34px", borderRadius:12, fontSize:16, fontWeight:700, cursor:"pointer" }}>
-                View All Projects →
-              </button>
-            </div>
+            <div style={{ textAlign: "center", marginTop: 36 }}><span style={more} onClick={() => navigate("/portfolio")}>View all work ›</span></div>
           </div>
         </section>
       )}
 
-      {/* ═══════ CTA BAND ═══════ */}
-      <section style={{ background:`linear-gradient(135deg, ${INK}, #1a2348)`, padding:"90px 0", position:"relative", overflow:"hidden" }}>
-        <div style={{ position:"absolute", top:-100, right:-60, width:360, height:360, borderRadius:"50%", background:`radial-gradient(circle,${AMBER}30,transparent 70%)`, filter:"blur(40px)" }}/>
-        <div style={{ position:"absolute", bottom:-100, left:-60, width:360, height:360, borderRadius:"50%", background:`radial-gradient(circle,${BLUE}40,transparent 70%)`, filter:"blur(40px)" }}/>
-        <div style={{ ...wrap, position:"relative", textAlign:"center" }}>
-          <Reveal>
-            <h2 style={{ ...fontHead, fontSize:"clamp(30px,4.5vw,52px)", fontWeight:800, color:"#fff", letterSpacing:"-1px", margin:"0 0 18px" }}>
-              {ctaHead}
-            </h2>
-          </Reveal>
-          <Reveal delay={0.08}>
-            <p style={{ fontSize:19, color:TEXT_ON_DARK, maxWidth:560, margin:"0 auto 36px" }}>{ctaSub}</p>
-          </Reveal>
-          <Reveal delay={0.16}>
-            <button onClick={() => navigate("/contact")} style={{ ...fontHead, background:`linear-gradient(90deg,${AMBER},#fbbf24)`, color:INK, border:"none", padding:"17px 40px", borderRadius:12, fontSize:17, fontWeight:800, cursor:"pointer", boxShadow:"0 10px 30px rgba(245,158,11,0.4)" }}>
-              {ctaBtn}
-            </button>
-          </Reveal>
+      {/* ═══════ TECH STACK ═══════ */}
+      <section style={{ padding: "70px 0" }}>
+        <div style={wrap}>
+          <Reveal><Heading light="Technologies We" bold="Work With" /><Bar /></Reveal>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
+            {techs.map((t) => (
+              <span key={t} style={{ background: "#fff", border: `1px solid ${BORDER}`, borderRadius: 6, padding: "10px 22px", fontWeight: 500, color: INK, boxShadow: SHADOW_CARD }}>{t}</span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════ CTA / ENQUIRY ═══════ */}
+      <section style={{ background: GRADIENT, color: "#fff", padding: "72px 0", textAlign: "center" }}>
+        <div style={wrap}>
+          <h2 style={{ fontSize: "clamp(26px,3.5vw,38px)", fontWeight: 300, margin: "0 0 12px" }}>
+            <span style={{ fontWeight: 700 }}>{ctaHead}</span>
+          </h2>
+          <p style={{ fontSize: 16, opacity: 0.92, margin: "0 0 28px" }}>{ctaSub}</p>
+          <button style={{ ...pill, background: "#fff", color: GREEN, boxShadow: "none" }} onClick={() => navigate("/contact")}>{ctaBtn}</button>
         </div>
       </section>
 

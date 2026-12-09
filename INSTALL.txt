@@ -1,0 +1,7 @@
+BYTE FORGE — GREEN THEME (public website)
+1. Copy public/*      -> byteforge-website\public\   (new logos + favicons; delete old byteforge-*.svg you no longer use)
+2. Copy index.html    -> byteforge-website\ (replace)
+3. Copy src\theme.js, src\components\*.jsx (Navbar, Footer, ByteForgeLogo, Icon, WhatsAppFloat), src\pages\Home.jsx -> same places (replace)
+4. Edit src\theme.js: fill CONTACT.phone / CONTACT.whatsapp and SOCIAL links (empty = hidden)
+5. npm run dev, check http://localhost:5173, then: git add . ; git commit -m "Green theme" ; git push  (Netlify auto-deploys)
+Other pages (Services, About, Portfolio, Blog, Contact) pick up colours via legacy aliases but still need a layout pass.
