@@ -1,2 +1,78 @@
-import {useNavigate} from "react-router-dom"; import ByteForgeLogo from "./ByteForgeLogo";
-export default function Footer(){const nav=useNavigate();return <footer className="bf-footer"><div className="bf-container"><div className="bf-footer-main"><div className="bf-footer-brand"><button onClick={()=>nav('/')}><ByteForgeLogo size={42} showText/></button><p>Thoughtful engineering. Dependable delivery. Digital products built to move your business forward.</p><span className="bf-footer-location">Ahmedabad, Gujarat · India</span></div><div><h4>Explore</h4><button onClick={()=>nav('/about')}>About us</button><button onClick={()=>nav('/services')}>Our services</button><button onClick={()=>nav('/portfolio')}>Selected work</button><button onClick={()=>nav('/blog')}>Insights</button></div><div><h4>What we do</h4><button onClick={()=>nav('/services')}>Mobile applications</button><button onClick={()=>nav('/services')}>Web platforms</button><button onClick={()=>nav('/services')}>Backend & APIs</button><button onClick={()=>nav('/services')}>Cloud & DevOps</button></div><div><h4>Start a project</h4><p className="bf-footer-note">Have a challenge worth solving? Let's explore what's possible.</p><button className="bf-footer-contact" onClick={()=>nav('/contact')}>Get in touch <span>↗</span></button><a href="mailto:writetobyteforge@byteforgetechnology.net">writetobyteforge@byteforgetechnology.net</a></div></div><div className="bf-footer-bottom"><span>© {new Date().getFullYear()} ByteForge Technology. All rights reserved.</span><span>Built with care in India.</span></div></div></footer>}
+// src/components/Footer.jsx — dark enterprise footer (blue + amber)
+import { useNavigate } from "react-router-dom";
+import ByteForgeLogo from "./ByteForgeLogo";
+import Icon from "./Icon";
+import WhatsAppFloat from "./WhatsAppFloat";
+import { BLUE_LIGHT, AMBER, DARK, TEXT_ON_DARK_SOFT, BORDER_DARK, CONTAINER, FONT, CONTACT, SOCIAL } from "../theme";
+
+const COMPANY = [
+  { label: "Home", path: "/" }, { label: "About", path: "/about" },
+  { label: "Portfolio", path: "/portfolio" }, { label: "Blog", path: "/blog" }, { label: "Contact", path: "/contact" },
+];
+const SERVICES = ["Mobile applications", "Web platforms", "Backend & APIs", "Cloud & DevOps", "Healthcare solutions", "E-commerce & POS"];
+const SOCIALS = ["linkedin", "instagram", "github", "x"];
+
+export default function Footer() {
+  const navigate = useNavigate();
+  const head = { color: "#fff", fontSize: 15, fontWeight: 600, margin: "0 0 20px", letterSpacing: "0.3px" };
+  const link = { color: TEXT_ON_DARK_SOFT, fontSize: 14.5, textDecoration: "none", cursor: "pointer", display: "block", marginBottom: 12 };
+  return (
+    <>
+      <style>{`
+        .ft-grid { display: grid; grid-template-columns: 1.5fr 1fr 1.2fr 1.4fr; gap: 48px; }
+        .ft-link:hover { color: ${BLUE_LIGHT} !important; }
+        @media (max-width: 900px) { .ft-grid { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 560px) { .ft-grid { grid-template-columns: 1fr; } }
+      `}</style>
+      <footer style={{ background: DARK, fontFamily: FONT, color: TEXT_ON_DARK_SOFT, borderTop: `3px solid ${AMBER}` }}>
+        <div style={{ ...CONTAINER, padding: "72px 24px 44px" }}>
+          <div className="ft-grid">
+            <div>
+              <ByteForgeLogo size={52} variant="dark" />
+              <p style={{ fontSize: 14.5, lineHeight: 1.8, margin: "22px 0" }}>
+                We Forge Digital Solutions That Last. Senior-led mobile, web and cloud engineering, delivered to clients worldwide.
+              </p>
+              <div style={{ display: "flex", gap: 10 }}>
+                {SOCIALS.filter((k) => SOCIAL[k]).map((k) => (
+                  <a key={k} href={SOCIAL[k]} target="_blank" rel="noopener noreferrer" aria-label={k}
+                    style={{ width: 38, height: 38, borderRadius: 10, border: `1px solid ${BORDER_DARK}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <Icon name={k} size={17} color="#fff" />
+                  </a>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h4 style={head}>Company</h4>
+              {COMPANY.map((l) => <a key={l.label} className="ft-link" style={link} onClick={() => navigate(l.path)}>{l.label}</a>)}
+            </div>
+            <div>
+              <h4 style={head}>Services</h4>
+              {SERVICES.map((s) => <a key={s} className="ft-link" style={link} onClick={() => navigate("/services")}>{s}</a>)}
+            </div>
+            <div>
+              <h4 style={head}>Get in touch</h4>
+              <div style={{ ...link, display: "flex", gap: 10, cursor: "default" }}>
+                <Icon name="pin" size={17} color={AMBER} style={{ marginTop: 3 }} /> {CONTACT.location}
+              </div>
+              <a className="ft-link" href={`mailto:${CONTACT.email}`} style={{ ...link, display: "flex", gap: 10, wordBreak: "break-all" }}>
+                <Icon name="mail" size={17} color={AMBER} style={{ marginTop: 3 }} /> {CONTACT.email}
+              </a>
+              {CONTACT.phone && (
+                <a className="ft-link" href={`tel:${CONTACT.phone}`} style={{ ...link, display: "flex", gap: 10 }}>
+                  <Icon name="phone" size={17} color={AMBER} style={{ marginTop: 3 }} /> {CONTACT.phone}
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+        <div style={{ borderTop: `1px solid ${BORDER_DARK}` }}>
+          <div style={{ ...CONTAINER, padding: "20px 24px", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, fontSize: 13 }}>
+            <span>© {new Date().getFullYear()} Byte Forge Technology. All rights reserved.</span>
+            <span>Working with clients across time zones</span>
+          </div>
+        </div>
+      </footer>
+      <WhatsAppFloat />
+    </>
+  );
+}

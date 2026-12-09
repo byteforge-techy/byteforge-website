@@ -1,7 +1,59 @@
-export const BLUE="#315CEB", BLUE_LIGHT="#8AA7FF", BLUE_DARK="#2446B8";
-export const AMBER="#C9A66B", AMBER_LIGHT="#E2C99E", AMBER_DARK="#9D7842";
-export const DARK="#07182B", INK="#10243B", INK_SOFT="#203A56";
-export const TEXT_BODY="#43546A", TEXT_MUTED="#65758A", TEXT_SOFT="#8A97A8";
-export const TEXT_ON_DARK="#C4D0DE", TEXT_ON_DARK_SOFT="#91A2B7", BADGE_TEXT="#D6E2FF";
-export const BORDER="#E3E9F0", BORDER_DARK="rgba(255,255,255,.13)", BG_ALT="#F5F7FA";
-export const CONTAINER={maxWidth:1200,margin:"0 auto",padding:"0 28px",boxSizing:"border-box"};
+// src/theme.js — Byte Forge design tokens (blue + amber, clean light enterprise)
+// Legacy export names are all kept so Services/About/Portfolio/Blog/Contact keep building.
+
+export const FONT = "'Outfit', Arial, sans-serif";
+
+// ── Brand ───────────────────────────────────────────────
+export const BLUE = "#2563eb";
+export const BLUE_LIGHT = "#60a5fa";
+export const BLUE_DARK = "#1d4ed8";
+export const BLUE_TINT = "#eff4ff";
+export const AMBER = "#f59e0b";
+export const AMBER_LIGHT = "#fbbf24";
+export const AMBER_DARK = "#d97706";
+export const AMBER_TINT = "#fff7e6";
+
+// ── Neutrals ────────────────────────────────────────────
+export const DARK = "#0a0a0a";
+export const NAVY = "#0b1220";          // dark contrast sections
+export const INK = "#0f172a";
+export const INK_SOFT = "#334155";
+export const TEXT_BODY = "#475569";
+export const TEXT_MUTED = "#64748b";
+export const TEXT_SOFT = "#94a3b8";
+export const TEXT_ON_DARK = "rgba(255,255,255,0.86)";
+export const TEXT_ON_DARK_SOFT = "rgba(255,255,255,0.62)";
+export const BADGE_TEXT = "#bfdbfe";
+export const BORDER = "#e2e8f0";
+export const BORDER_DARK = "rgba(255,255,255,0.12)";
+export const BG = "#ffffff";
+export const BG_ALT = "#f6f8fc";
+
+// ── Effects ─────────────────────────────────────────────
+export const GRADIENT_BLUE = "linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%)";
+export const SHADOW_SM = "0 1px 2px rgba(15,23,42,0.06), 0 1px 3px rgba(15,23,42,0.08)";
+export const SHADOW_MD = "0 10px 30px rgba(15,23,42,0.08)";
+export const SHADOW_LG = "0 30px 60px -20px rgba(15,23,42,0.25)";
+export const SHADOW_BTN = "0 8px 20px rgba(37,99,235,0.30)";
+
+// ── Layout ──────────────────────────────────────────────
+export const CONTAINER = {
+  width: "100%",
+  maxWidth: 1200,
+  margin: "0 auto",
+  padding: "0 24px",
+  boxSizing: "border-box",
+};
+
+// ── Contact details (single source of truth) ────────────
+// Leave phone / whatsapp / social empty to hide those elements.
+export const CONTACT = {
+  email: "writetobyteforge@byteforgetechnology.net",
+  phone: "",
+  whatsapp: "",
+  location: "Ahmedabad, India",
+};
+export const SOCIAL = { linkedin: "", x: "", instagram: "", github: "" };
+export const WHATSAPP_URL = CONTACT.whatsapp
+  ? `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent("Hello Byte Forge Technology — enquiry from website.")}`
+  : "";
