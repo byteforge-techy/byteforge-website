@@ -44,14 +44,14 @@ export default function Navbar() {
       <nav style={{
         position: "fixed", top: 0, left: 0, right: 0, zIndex: 100,
         padding: scrolled ? "12px 0" : "20px 0",
-        background: scrolled ? "rgba(250,250,248,0.93)" : "transparent",
-        backdropFilter: scrolled ? "blur(14px)" : "none",
-        borderBottom: scrolled ? `1px solid ${BORDER}` : "none",
+        background: scrolled ? "rgba(255,255,255,0.96)" : "rgba(8,24,43,0.78)",
+        backdropFilter: "blur(18px)",
+        borderBottom: scrolled ? `1px solid ${BORDER}` : "1px solid rgba(255,255,255,0.10)",
         transition: "all 0.35s ease",
       }}>
         <div style={{ ...CONTAINER, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ cursor: "pointer" }} onClick={() => navigate("/")}>
-          <ByteForgeLogo size={36} showText={false} />
+          <ByteForgeLogo size={34} showText={true} />
         </div>
 
         <ul style={{ display: "flex", gap: 32, listStyle: "none", margin: 0, padding: 0 }} className="desktop-nav">
@@ -60,7 +60,7 @@ export default function Navbar() {
               className="nav-link-item"
               style={{
                 cursor: "pointer", fontSize: 14, fontWeight: isActive(path) ? 700 : 500,
-                color: isActive(path) ? BLUE : TEXT_MUTED,
+                color: isActive(path) ? (scrolled ? BLUE : "#FFFFFF") : (scrolled ? TEXT_MUTED : "#D7E1EE"),
                 fontFamily: "'Outfit', sans-serif",
                 borderBottom: isActive(path) ? `2px solid ${BLUE}` : "2px solid transparent",
                 paddingBottom: 2,
@@ -75,7 +75,7 @@ export default function Navbar() {
         <button
           className="nav-cta-btn"
           style={{
-            background: DARK, color: "#fff", border: "none", borderRadius: 8,
+            background: BLUE, color: "#fff", border: "none", borderRadius: 8,
             padding: "10px 22px", fontWeight: 700, fontSize: 13, cursor: "pointer",
             fontFamily: "'Outfit', sans-serif", letterSpacing: "0.3px", transition: "all 0.2s",
           }}

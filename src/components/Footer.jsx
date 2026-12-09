@@ -4,9 +4,9 @@ import ByteForgeLogo from "./ByteForgeLogo";
 import { BLUE, DARK, TEXT_ON_DARK_SOFT, BORDER_DARK, CONTAINER } from "../theme";
 
 const LINKS = {
-  Company: ["About Us", "Portfolio", "Careers", "Blog"],
-  Services: ["Web Development", "Mobile Apps", "UI/UX Design", "Cloud & DevOps"],
-  Legal: ["Privacy Policy", "Terms of Service", "Sitemap"],
+  Company: ["About Us", "Portfolio", "Blog", "Contact"],
+  Services: ["Web Development", "Mobile Apps", "Backend & APIs", "Cloud & DevOps"],
+  Legal: ["Get in Touch", "Our Services", "About ByteForge"],
 };
 
 export default function Footer() {
@@ -54,15 +54,25 @@ export default function Footer() {
             <div style={{ fontWeight: 700, fontSize: 13, letterSpacing: "1px", textTransform: "uppercase", color: "#fff", marginBottom: 20 }}>
               {heading}
             </div>
-            {items.map(item => (
-              <div key={item}
-                style={{ color: TEXT_ON_DARK_SOFT, fontSize: 14, marginBottom: 12, cursor: "pointer", transition: "color 0.2s" }}
-                onMouseEnter={e => e.currentTarget.style.color = "#fff"}
-                onMouseLeave={e => e.currentTarget.style.color = TEXT_ON_DARK_SOFT}
-              >
-                {item}
-              </div>
-            ))}
+            {items.map(item => {
+              const path = ({
+                "About Us": "/about", "Portfolio": "/portfolio", "Blog": "/blog", "Contact": "/contact",
+                "Web Development": "/services", "Mobile Apps": "/services", "Backend & APIs": "/services",
+                "Cloud & DevOps": "/services", "Get in Touch": "/contact", "Our Services": "/services",
+                "About ByteForge": "/about"
+              })[item] || "/contact";
+              return (
+                <div key={item} role="link" tabIndex={0}
+                  style={{ color: TEXT_ON_DARK_SOFT, fontSize: 14, marginBottom: 12, cursor: "pointer", transition: "color 0.2s" }}
+                  onClick={() => navigate(path)}
+                  onKeyDown={e => e.key === "Enter" && navigate(path)}
+                  onMouseEnter={e => e.currentTarget.style.color = "#fff"}
+                  onMouseLeave={e => e.currentTarget.style.color = TEXT_ON_DARK_SOFT}
+                >
+                  {item}
+                </div>
+              );
+            })}
           </div>
         ))}
       </div>

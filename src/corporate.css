@@ -1,0 +1,88 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #34465B;
+  background: #fff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --bf-navy: #08182B;
+  --bf-ink: #10243B;
+  --bf-blue: #2457D6;
+  --bf-gold: #D5A65D;
+  --bf-border: #E3E9F0;
+  --bf-muted: #5B6B7D;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-width: 320px; background: #fff; color: #34465B; font-family: 'DM Sans', sans-serif; }
+#root { width: 100%; min-height: 100vh; }
+button, input, textarea, select { font: inherit; }
+button { transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+button:hover { transform: translateY(-1px); }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid rgba(36,87,214,.28); outline-offset: 3px; }
+h1,h2,h3,h4 { font-family: 'Manrope', sans-serif !important; letter-spacing: -.035em; }
+p { text-wrap: pretty; }
+::selection { background: rgba(36,87,214,.18); color: #10243B; }
+
+/* A consistent corporate rhythm across every route */
+section { scroll-margin-top: 88px; }
+section[style*="linear-gradient"] { background-color: #08182B; }
+section[style*="linear-gradient"] h1 { text-wrap: balance; }
+section[style*="linear-gradient"] p { max-width: 720px; }
+section[style*="linear-gradient"] button { border-radius: 9px !important; }
+section[style*="linear-gradient"] button:hover { box-shadow: 0 12px 28px rgba(0,0,0,.18); }
+
+/* Cards and content surfaces */
+div[style*="border-radius: 18px"],
+div[style*="borderRadius: 18px"],
+div[style*="border-radius: 20px"],
+div[style*="borderRadius: 20px"] {
+  box-shadow: 0 8px 28px rgba(16,36,59,.055);
+}
+input, textarea, select { min-height: 48px; }
+textarea { min-height: 130px; }
+a { color: var(--bf-blue); }
+article { max-width: 100%; }
+article p { margin-bottom: 1.15em; }
+
+/* Premium nav treatment */
+nav { box-shadow: 0 4px 24px rgba(8,24,43,.06); }
+nav button { letter-spacing: .01em; }
+.nav-link-item { font-size: 14px !important; letter-spacing: .01em; }
+
+/* Footer */
+footer { background: #08182B !important; }
+footer p { max-width: 340px !important; }
+
+/* Responsive grids and forms */
+@media (max-width: 900px) {
+  .footer-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 34px !important; }
+}
+@media (max-width: 768px) {
+  section { padding-top: 68px !important; padding-bottom: 68px !important; }
+  section[style*="linear-gradient"] { padding-top: 132px !important; padding-bottom: 76px !important; }
+  section div[style*="grid-template-columns: 1.3fr"] { grid-template-columns: 1fr !important; }
+  section div[style*="grid-template-columns: 1.1fr"] { grid-template-columns: 1fr !important; }
+  section div[style*="grid-template-columns: 1fr 1fr"] { grid-template-columns: 1fr !important; }
+  section div[style*="grid-template-columns: 1fr 1fr 1fr"] { grid-template-columns: 1fr !important; }
+  section div[style*="minmax(330px"] { grid-template-columns: 1fr !important; }
+  section div[style*="minmax(340px"] { grid-template-columns: 1fr !important; }
+  section div[style*="minmax(280px"] { grid-template-columns: 1fr !important; }
+  section div[style*="minmax(250px"] { grid-template-columns: 1fr !important; }
+  section div[style*="grid-template-columns: 2fr"] { grid-template-columns: 1fr 1fr !important; }
+  section div[style*="padding: 40px"] { padding: 26px !important; }
+  .footer-grid { grid-template-columns: 1fr 1fr !important; }
+}
+@media (max-width: 480px) {
+  .footer-grid { grid-template-columns: 1fr !important; }
+  nav { padding-top: 12px !important; padding-bottom: 12px !important; }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
