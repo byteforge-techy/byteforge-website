@@ -76,7 +76,7 @@ export default function Navbar() {
               fontWeight: 600, fontSize: 14, cursor: "pointer", fontFamily: FONT, boxShadow: SHADOW_BTN,
               display: "flex", alignItems: "center", gap: 8, transition: "all .2s",
             }}>
-            Start a project <Icon name="arrow" size={16} color="#fff" />
+            Get a Quote <Icon name="arrow" size={16} color="#fff" />
           </button>
 
           <div className="hamburger" onClick={() => setMenuOpen(!menuOpen)}
@@ -103,7 +103,7 @@ export default function Navbar() {
               ))}
               <button onClick={() => navigate("/contact")}
                 style={{ marginTop: 18, width: "100%", background: BLUE, color: "#fff", border: "none", borderRadius: 10, padding: 15, fontWeight: 600, fontSize: 15, cursor: "pointer", fontFamily: FONT }}>
-                Start a project
+                Get a Quote
               </button>
             </div>
           </div>
