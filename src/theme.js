@@ -3,7 +3,8 @@
 // pick up the new palette automatically. Prefer the GREEN / CORAL names in new code.
 
 export const FONT = "'Poppins', Arial, sans-serif";
-
+export const TEXT_SOFT = "#8a9099";
+export const INK_SOFT = "#4a5058";
 // ── Core palette ────────────────────────────────────────
 export const GREEN = "#237b50";        // primary
 export const GREEN_LIGHT = "#3dbb7c";  // accents on dark backgrounds
