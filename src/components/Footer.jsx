@@ -12,6 +12,14 @@ const COMPANY = [
 const SERVICES = ["Mobile applications", "Web platforms", "Backend & APIs", "Cloud & DevOps", "Healthcare solutions", "E-commerce & POS"];
 const SOCIALS = ["linkedin", "instagram", "github", "x"];
 
+// Static pages in /public (plain <a href>, not React Router routes)
+const LEGAL = [
+  { label: "Privacy Policy", href: "/policies.html#privacy" },
+  { label: "Terms & Conditions", href: "/policies.html#terms" },
+  { label: "Refund & Cancellation", href: "/policies.html#refund" },
+  { label: "Delivery Policy", href: "/policies.html#delivery" },
+];
+
 export default function Footer() {
   const navigate = useNavigate();
   const head = { color: "#fff", fontSize: 15, fontWeight: 600, margin: "0 0 20px", letterSpacing: "0.3px" };
@@ -21,6 +29,7 @@ export default function Footer() {
       <style>{`
         .ft-grid { display: grid; grid-template-columns: 1.5fr 1fr 1.2fr 1.4fr; gap: 48px; }
         .ft-link:hover { color: ${BLUE_LIGHT} !important; }
+        .ft-legal { display: flex; flex-wrap: wrap; gap: 6px 18px; }
         @media (max-width: 900px) { .ft-grid { grid-template-columns: 1fr 1fr; } }
         @media (max-width: 560px) { .ft-grid { grid-template-columns: 1fr; } }
       `}</style>
@@ -44,6 +53,8 @@ export default function Footer() {
             <div>
               <h4 style={head}>Company</h4>
               {COMPANY.map((l) => <a key={l.label} className="ft-link" style={link} onClick={() => navigate(l.path)}>{l.label}</a>)}
+              <h4 style={{ ...head, margin: "28px 0 16px" }}>Products</h4>
+              <a className="ft-link" style={link} href="/bill-easy.html">Bill Easy – GST billing app</a>
             </div>
             <div>
               <h4 style={head}>Services</h4>
@@ -68,7 +79,11 @@ export default function Footer() {
         <div style={{ borderTop: `1px solid ${BORDER_DARK}` }}>
           <div style={{ ...CONTAINER, padding: "20px 24px", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, fontSize: 13 }}>
             <span>© {new Date().getFullYear()} Byte Forge Technology. All rights reserved.</span>
-            <span>Working with clients across time zones</span>
+            <nav className="ft-legal" aria-label="Legal">
+              {LEGAL.map((l) => (
+                <a key={l.label} className="ft-link" href={l.href} style={{ color: TEXT_ON_DARK_SOFT, textDecoration: "none" }}>{l.label}</a>
+              ))}
+            </nav>
           </div>
         </div>
       </footer>
